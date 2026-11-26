@@ -1,15 +1,29 @@
 ---
 name: "Build Fork Image"
 
-# Builds the arm64 image of this fork for the self-hosted instance.
+# Builds a native image of this fork for the selected server architecture.
 # Upstream images are built by build-containers.yml under ghcr.io/gitroomhq.
 
 on:
   workflow_dispatch:
+    inputs:
+      architecture:
+        description: "Target server architecture"
+        required: true
+        default: arm64
+        type: choice
+        options:
+          - arm64
+          - amd64
+      image_tag:
+        description: "Mutable image tag (the commit SHA is tagged as well)"
+        required: true
+        default: main
+        type: string
 
 jobs:
   build-image:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ inputs.architecture == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     permissions:
       contents: read
       packages: write
@@ -30,13 +44,15 @@ jobs:
       - name: Build and Push Image
         env:
           IMAGE: ghcr.io/${{ github.repository_owner }}/postiz-app
+          PLATFORM: linux/${{ inputs.architecture || 'arm64' }}
+          IMAGE_TAG: ${{ inputs.image_tag || 'main' }}
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          docker buildx build --platform linux/arm64 \
+          docker buildx build --platform "$PLATFORM" \
             -f Dockerfile.dev \
-            -t $IMAGE:main \
-            -t $IMAGE:$SHORT_SHA \
-            --build-arg NEXT_PUBLIC_VERSION=fork-$SHORT_SHA \
+            -t "$IMAGE:$IMAGE_TAG" \
+            -t "$IMAGE:$SHORT_SHA" \
+            --build-arg "NEXT_PUBLIC_VERSION=fork-$SHORT_SHA" \
             --pull \
             --provenance=false --sbom=false \
             --push .

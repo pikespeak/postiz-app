@@ -92,6 +92,7 @@ model User {
   pictureId             String?
   providerId            String?
   timezone              Int
+  timezoneName          String?
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
   lastReadNotifications DateTime             @default(now())
@@ -119,6 +120,7 @@ model User {
   oauthAuthorizations   OAuthAuthorization[]
 
   @@unique([email, providerName])
+  @@index([providerId, providerName])
   @@index([lastReadNotifications])
   @@index([inviteId])
   @@index([account])
@@ -369,6 +371,7 @@ model Integration {
   internalId            String
   organizationId        String
   name                  String
+  customName            String?
   picture               String?
   providerIdentifier    String
   type                  String
@@ -462,6 +465,7 @@ model Post {
   content                    String
   delay                      Int                       @default(0)
   group                      String
+  batchId                    String?
   title                      String?
   description                String?
   parentPostId               String?
@@ -492,10 +496,13 @@ model Post {
   tags                       TagsPosts[]
 
   @@index([group])
+  @@index([batchId])
   @@index([deletedAt])
   @@index([publishDate])
+  @@index([publishDate, state, deletedAt, parentPostId, integrationId, organizationId, creationMethod])
   @@index([state])
   @@index([organizationId])
+  @@index([organizationId, publishDate])
   @@index([parentPostId])
   @@index([submittedForOrderId])
   @@index([intervalInDays])
@@ -520,6 +527,7 @@ model Notifications {
 
   @@index([createdAt])
   @@index([organizationId])
+  @@index([organizationId, createdAt, deletedAt])
   @@index([deletedAt])
 }
 
@@ -734,6 +742,7 @@ model Errors {
 
   @@index([organizationId])
   @@index([createdAt])
+  @@index([createdAt, platform])
 }
 
 model Mentions {
@@ -1679,23 +1688,24 @@ model mastra_workspaces {
 }
 
 model OAuthApp {
-  id                      String               @id @default(uuid())
-  organizationId          String?
-  name                    String
-  description             String?
-  pictureId               String?
-  redirectUrl             String
-  redirectUris            String?
-  clientId                String               @unique
-  clientSecret            String?
-  dynamic                 Boolean              @default(false)
-  tokenEndpointAuthMethod String?
-  createdAt               DateTime             @default(now())
-  updatedAt               DateTime             @updatedAt
-  deletedAt               DateTime?
-  organization            Organization?        @relation(fields: [organizationId], references: [id])
-  picture                 Media?               @relation(fields: [pictureId], references: [id])
-  authorizations          OAuthAuthorization[]
+  id                       String                         @id @default(uuid())
+  organizationId           String?
+  name                     String
+  description              String?
+  pictureId                String?
+  redirectUrl              String
+  redirectUris             String?
+  clientId                 String                         @unique
+  clientSecret             String?
+  dynamic                  Boolean                        @default(false)
+  tokenEndpointAuthMethod  String?
+  createdAt                DateTime                       @default(now())
+  updatedAt                DateTime                       @updatedAt
+  deletedAt                DateTime?
+  organization             Organization?                  @relation(fields: [organizationId], references: [id])
+  picture                  Media?                         @relation(fields: [pictureId], references: [id])
+  authorizations           OAuthAuthorization[]
+  selfHostedAuthorizations OAuthSelfHostedAuthorization[]
 
   @@unique([organizationId, deletedAt])
   @@index([clientId])
@@ -1729,6 +1739,28 @@ model OAuthAuthorization {
   @@index([userId])
   @@index([organizationId])
   @@index([revokedAt])
+}
+
+model OAuthSelfHostedAuthorization {
+  id                  String    @id @default(uuid())
+  oauthAppId          String
+  mcpUrl              String
+  apiKey              String
+  email               String?
+  accessToken         String?
+  authorizationCode   String?
+  codeExpiresAt       DateTime?
+  codeChallenge       String?
+  codeChallengeMethod String?
+  redirectUri         String?
+  revokedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  oauthApp            OAuthApp  @relation(fields: [oauthAppId], references: [id])
+
+  @@index([accessToken])
+  @@index([authorizationCode])
+  @@index([oauthAppId])
 }
 
 enum OrderStatus {

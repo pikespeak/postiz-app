@@ -5,8 +5,9 @@ describe('countLength', () => {
     expect(countLength('linkedin', 'hello')).toBe(5);
   });
 
-  it('counts UTF-8 bytes for threads', () => {
-    expect(countLength('threads', 'ü')).toBe(2);
+  it('counts Unicode characters for threads', () => {
+    expect(countLength('threads', 'ü')).toBe(1);
+    expect(countLength('threads', '😀')).toBe(1);
   });
 
   it('uses the weighted twitter length for x', () => {

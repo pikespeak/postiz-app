@@ -16,7 +16,7 @@ on:
           - arm64
           - amd64
       image_tag:
-        description: "Mutable image tag (the commit SHA is tagged as well)"
+        description: "Mutable image tag (commit-and-architecture tag is added too)"
         required: true
         default: main
         type: string
@@ -51,7 +51,7 @@ jobs:
           docker buildx build --platform "$PLATFORM" \
             -f Dockerfile.dev \
             -t "$IMAGE:$IMAGE_TAG" \
-            -t "$IMAGE:$SHORT_SHA" \
+            -t "$IMAGE:$SHORT_SHA-${PLATFORM#linux/}" \
             --build-arg "NEXT_PUBLIC_VERSION=fork-$SHORT_SHA" \
             --pull \
             --provenance=false --sbom=false \

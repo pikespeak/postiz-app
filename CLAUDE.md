@@ -78,3 +78,12 @@ const useCommunity = () => {
 - Never silently change the meaning or format of a value persisted in an existing DB column; that affects every reader and all historical rows, so ask first. 
 - Never return a raw Prisma row from a model that holds credentials (`Integration`, `User` and similar) in a controller response. Repository writes on those models must use a `select` with only the fields the caller needs (like `setTimes` with `select: { id: true }`), or the controller returns nothing. This applies even where nearby code looks different.
 - Be extra careful with code invoked by webhooks of external systems (Stripe, RevenueCat and other payment providers), including everything they call down the stack (e.g. `SubscriptionService.createOrUpdateSubscription`, `modifySubscription`, `deleteSubscription`). That code must not throw exceptions: never add a `throw`, and wrap any call that can fail (DB, provider API) so a failure is caught and logged instead of propagating. A webhook that throws leaves billing state half-applied for a paying customer.
+
+<!-- openspec-policy:start -->
+## OpenSpec is required
+
+- Use OpenSpec to plan and track every project change. Follow the project's existing ownership, review, approval, and testing rules.
+- If the project has no OpenSpec setup, initialize it from its root with `openspec init --tools none --scope project --profile core --no-animation`. If the CLI is missing, install it with `npm install -g @fission-ai/openspec@latest`. For an existing project, read the code and documentation and capture the current behavior of each affected capability in `openspec/specs/<capability>/spec.md` when first working on it. Keep existing specs and planning records.
+- Before implementation, create or reuse a change with `openspec new change <name>`. Follow the project's OpenSpec schema and document the proposal, spec changes, design decisions, and implementation tasks as applicable. Validate with `openspec validate <name> --strict --no-interactive`.
+- Update the OpenSpec tasks as work progresses. Verify the implementation against the specs, then archive the completed change with `openspec archive <name>` when applicable project approvals are in place.
+<!-- openspec-policy:end -->

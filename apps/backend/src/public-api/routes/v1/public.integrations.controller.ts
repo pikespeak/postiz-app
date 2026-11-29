@@ -344,26 +344,40 @@ export class PublicIntegrationsController {
   }
 
   @Get('/integrations/:id/settings')
-  async getIntegrationSettings(
+  async getChannelSettings(
     @GetOrgFromRequest() org: Organization,
     @Param('id') id: string
   ) {
     Sentry.metrics.count('public_api-request', 1);
-    return this._integrationService.getProviderSettings(org.id, id);
+    return (await this._integrationService.getProviderSettings(org.id, id)).map(
+      (setting) => ({
+        title: setting.title,
+        description: setting.description,
+        type: setting.type,
+        value: setting.value,
+      })
+    );
   }
 
   @Put('/integrations/:id/settings')
-  async updateIntegrationSettings(
+  async updateChannelSettings(
     @GetOrgFromRequest() org: Organization,
     @Param('id') id: string,
     @Body() body: UpdateIntegrationSettingsDto
   ) {
     Sentry.metrics.count('public_api-request', 1);
-    return this._integrationService.updateProviderSettingValues(
-      org.id,
-      id,
-      body.settings
-    );
+    return (
+      await this._integrationService.updateProviderSettingValues(
+        org.id,
+        id,
+        body.settings
+      )
+    ).map((setting) => ({
+      title: setting.title,
+      description: setting.description,
+      type: setting.type,
+      value: setting.value,
+    }));
   }
 
   @Get('/social/:integration')

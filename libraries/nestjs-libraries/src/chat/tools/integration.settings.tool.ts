@@ -13,7 +13,7 @@ export class IntegrationSettingsTool implements AgentToolInterface {
   run() {
     return createTool({
       id: 'integrationSettings',
-      description: `List the settings of one channel (integration), the same ones the channel menu shows under "Additional Settings" - for example "AI-generated content", the channel's default for the platform's AI label on new posts. Change a value with the integrationSettingsUpdate tool.`,
+      description: `List the settings for a channel (integration), as shown under "Additional Settings" in the channel menu. For example, "AI-generated content" sets the channel's default value for the platform's AI label on new posts. Use the integrationSettingsUpdate tool to change a value.`,
       inputSchema: z.object({
         id: z
           .string()

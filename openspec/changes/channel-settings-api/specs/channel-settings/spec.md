@@ -6,7 +6,7 @@ Lets the public API and MCP agents read a channel's settings and change their va
 
 ### Requirement: Read channel settings
 
-The public API and MCP SHALL return a channel's settings with the provider's default settings merged in, each with title, description, type and value. An unknown channel SHALL return 404.
+The public API and MCP SHALL return a channel's settings with the provider's default settings merged in, each with only title, description, type and value. An unknown channel SHALL return 404.
 
 #### Scenario: Channel connected before a default existed
 
@@ -15,7 +15,7 @@ The public API and MCP SHALL return a channel's settings with the provider's def
 
 ### Requirement: Change channel setting values
 
-The public API and MCP SHALL change the values of existing settings and store the full list. A request SHALL be rejected with 400, without saving anything, when a title is unknown, a checkbox value is not a boolean, or a text value is not a string matching the setting's regex.
+The public API and MCP SHALL change the values of existing settings and store the full list. A request SHALL be rejected with 400, without saving anything, when a title is unknown, a checkbox value is not a boolean, or a text value is not a string of at most 1000 characters matching the provider's regex.
 
 #### Scenario: Turn on the AI-label default
 

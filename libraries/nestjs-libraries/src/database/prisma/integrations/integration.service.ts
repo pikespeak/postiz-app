@@ -117,7 +117,17 @@ export class IntegrationService {
     id: string,
     values: { title: string; value: boolean | string }[]
   ): Promise<AdditionalSetting[]> {
+    const integration = await this._integrationRepository.getProviderSettings(
+      org,
+      id
+    );
     const settings = await this.getProviderSettings(org, id);
+    // only the provider's own pattern is trusted, a stored one could be
+    // anything an org member saved through the web settings endpoint
+    const defaults =
+      this._integrationManager.getSocialIntegration(
+        integration!.providerIdentifier
+      ).defaultAdditionalSettings || [];
     for (const { title, value } of values) {
       const setting = settings.find((p) => p?.title === title);
       if (!setting) {
@@ -127,11 +137,17 @@ export class IntegrationService {
         );
       }
 
-      const valid =
-        setting.type === 'checkbox'
-          ? typeof value === 'boolean'
-          : typeof value === 'string' &&
-            (!setting.regex || new RegExp(setting.regex).test(value));
+      const regex = defaults.find((p) => p.title === title)?.regex;
+      let valid = false;
+      try {
+        valid =
+          setting.type === 'checkbox'
+            ? typeof value === 'boolean'
+            : typeof value === 'string' &&
+              (!regex || new RegExp(regex).test(value));
+      } catch (err) {
+        valid = false;
+      }
       if (!valid) {
         throw new HttpException(
           `Invalid value for "${title}"`,

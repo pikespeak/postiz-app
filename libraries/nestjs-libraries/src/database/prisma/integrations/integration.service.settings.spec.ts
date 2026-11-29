@@ -28,7 +28,7 @@ const setup = (
     {} as any,
     {} as any
   );
-  return { service, repository };
+  return { service, repository, youtube };
 };
 
 describe('IntegrationService channel settings', () => {
@@ -89,13 +89,30 @@ describe('IntegrationService channel settings', () => {
     expect(repository.updateProviderSettings).not.toHaveBeenCalled();
   });
 
-  it('checks text values against the setting regex', async () => {
+  it('ignores a stored regex and never fails on an invalid one', async () => {
     const { service } = setup({
       providerIdentifier: 'youtube',
       additionalSettings: JSON.stringify([
-        { title: 'Code', description: '', type: 'text', value: '', regex: '^[a-z]+$' },
+        { title: 'Code', description: '', type: 'text', value: '', regex: '(' },
       ]),
     });
+    expect(
+      (
+        await service.updateProviderSettingValues('org', 'channel', [
+          { title: 'Code', value: 'anything' },
+        ])
+      ).find((p) => p.title === 'Code')?.value
+    ).toBe('anything');
+  });
+
+  it('checks text values against the provider regex', async () => {
+    const { service, youtube } = setup({
+      providerIdentifier: 'youtube',
+      additionalSettings: '[]',
+    });
+    youtube.defaultAdditionalSettings = [
+      { title: 'Code', description: '', type: 'text', value: '', regex: '^[a-z]+$' },
+    ];
     await expect(
       service.updateProviderSettingValues('org', 'channel', [
         { title: 'Code', value: 'ABC' },

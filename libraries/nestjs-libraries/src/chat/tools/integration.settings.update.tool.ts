@@ -13,7 +13,7 @@ export class IntegrationSettingsUpdateTool implements AgentToolInterface {
   run() {
     return createTool({
       id: 'integrationSettingsUpdate',
-      description: `Change the value of existing settings of one channel (integration). Only values change; a setting that the integrationSettings tool does not list cannot be created. Checkbox settings take a boolean, text settings a string.
+      description: `Update the values of existing settings for a channel (integration). Only settings listed by the integrationSettings tool can be updated; new settings cannot be created. Checkbox settings accept boolean values; text settings accept strings.
 If validation fails, the result contains output.errors describing what to fix.`,
       inputSchema: z.object({
         id: z

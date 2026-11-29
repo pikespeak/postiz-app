@@ -63,7 +63,10 @@ export const InformationComponent: FC<{
   totalAllowedChars: number;
   isPicture: boolean;
   text?: string;
-}> = ({ totalChars, totalAllowedChars, chars, isPicture, text }) => {
+  // shortens the current channel's text to its limit (trailing hashtags,
+  // then empty lines), only offered while editing a single channel
+  onShorten?: (identifier: string, limit: number) => void;
+}> = ({ totalChars, totalAllowedChars, chars, isPicture, text, onShorten }) => {
   const t = useT();
   const { isGlobal, selectedIntegrations, internal, currentIntegration } =
     useLaunchStore(
@@ -99,6 +102,12 @@ export const InformationComponent: FC<{
   );
 
   const currentChars = countFor(currentIntegration?.identifier);
+  const currentOver =
+    !isGlobal && totalAllowedChars ? currentChars - totalAllowedChars : 0;
+  // shortening writes the channel's own text, so only once it is customised
+  const isCustomised = internal.some(
+    (p) => p.integration.id === currentIntegration?.id
+  );
 
   const isInternal = useMemo(() => {
     if (!isGlobal) {
@@ -300,10 +309,45 @@ export const InformationComponent: FC<{
                       ? t('internal_edit', 'Internal Edit')
                       : `${countFor(p.integration.identifier)}/${
                           chars?.[p.integration.id] || 0
+                        }${
+                          countFor(p.integration.identifier) >
+                          (chars?.[p.integration.id] || 0)
+                            ? ` (+${
+                                countFor(p.integration.identifier) -
+                                (chars?.[p.integration.id] || 0)
+                              })`
+                            : ''
                         }`}
                   </div>
                 </Fragment>
               ))}
+            </div>
+          )}
+          {currentOver > 0 && (
+            <div className="flex flex-col gap-[8px] text-[14px]">
+              <div className="text-[#FF3F3F] whitespace-nowrap">
+                {currentOver === 1
+                  ? t('one_character_over_the_limit', '1 character over the limit')
+                  : t(
+                      'characters_over_the_limit',
+                      '{{number}} characters over the limit',
+                      { number: currentOver }
+                    )}
+              </div>
+              {!!onShorten && !!currentIntegration && isCustomised && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onShorten(currentIntegration.identifier, totalAllowedChars)
+                  }
+                  className="rounded-[6px] bg-btnPrimary px-[10px] py-[6px] text-[12px] font-[600] text-white text-start"
+                >
+                  {t(
+                    'shorten_hashtags_and_empty_lines',
+                    'Shorten: remove trailing hashtags and blank lines'
+                  )}
+                </button>
+              )}
             </div>
           )}
           {showStripLinkWarning && (

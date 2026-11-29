@@ -8,4 +8,4 @@
 
 ## 2. Verification
 
-- [ ] 2.1 After deploy: read the YouTube channel settings through the public API and confirm "AI-generated content" is true
+- [x] 2.1 After deploy (image 3f150888): GET returned "AI-generated content" = true; unknown title and wrong type gave 400, unknown channel 404; MCP tools/list shows integrationSettings and integrationSettingsUpdate

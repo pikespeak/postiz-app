@@ -21,7 +21,7 @@
 - [x] 4.1 Instagram (both providers), Facebook and Threads: channel default, per-post field, publish-time flag on the right container; verify with unit specs (post value wins, fallback, carousel container only)
 - [x] 4.2 Editor checkboxes for Instagram, Facebook (video posts) and Threads, pre-filled from the channel default; translations en/de
 - [x] 4.3 Codex language review of the new strings; fix every finding
-- [ ] 4.4 Deploy and verify the channel menus and editor fields; confirm on the first real Facebook video that the label appears
+- [ ] 4.4 Deploy and verify the channel menus (done: Instagram, Facebook, Threads show the setting); confirm on the first real Instagram, Facebook and Threads post that the label appears
 
 ## 5. Integration checks
 

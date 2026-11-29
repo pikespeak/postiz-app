@@ -1,6 +1,7 @@
 import { timer } from '@gitroom/helpers/utils/timer';
 import { Integration } from '@prisma/client';
 import {
+  AdditionalSetting,
   AuthTokenDetails,
   PendingCheckResponse,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
@@ -259,6 +260,44 @@ export abstract class SocialAbstract {
   // axios with a user-influenced URL.
   protected getSsrfSafeAxios() {
     return getSsrfSafeAxios();
+  }
+
+  // Channel settings the provider offers to every channel. Channels connected
+  // before a setting existed don't have it stored, so it's merged in when the
+  // channel list is read and when a post is published.
+  defaultAdditionalSettings?: AdditionalSetting[];
+
+  private parseAdditionalSettings(stored?: string | null): AdditionalSetting[] {
+    try {
+      const parsed = JSON.parse(stored || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  // Stored settings win by title, defaults that aren't stored are appended.
+  withDefaultAdditionalSettings(stored?: string | null): string {
+    if (!this.defaultAdditionalSettings?.length) {
+      return stored || '[]';
+    }
+
+    const list = this.parseAdditionalSettings(stored);
+    return JSON.stringify([
+      ...list,
+      ...this.defaultAdditionalSettings.filter(
+        (setting) => !list.some((p) => p?.title === setting.title)
+      ),
+    ]);
+  }
+
+  protected additionalSettingValue(
+    integration: Pick<Integration, 'additionalSettings'> | undefined,
+    title: string
+  ) {
+    return this.parseAdditionalSettings(
+      this.withDefaultAdditionalSettings(integration?.additionalSettings)
+    ).find((p) => p?.title === title)?.value;
   }
 
   protected assetBoolean(value: boolean | string) {

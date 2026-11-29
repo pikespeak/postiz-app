@@ -13,7 +13,11 @@ import { useWatch } from 'react-hook-form';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { Select } from '@gitroom/react/form/select';
 import { YoutubePreview } from '@gitroom/frontend/components/new-launch/providers/youtube/youtube.preview';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
+import {
+  useAdditionalSetting,
+  useIntegration,
+} from '@gitroom/frontend/components/launches/helpers/use.integration';
+import { AI_LABEL_SETTING_TITLE } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
 const type = [
   {
@@ -30,7 +34,7 @@ const type = [
   },
 ];
 
-const madeForKids = [
+const yesNo = [
   {
     label: 'No',
     value: 'no',
@@ -44,6 +48,7 @@ const YoutubeSettings: FC = () => {
   const t = useT();
   const { register, control, setValue } = useSettings();
   const { value } = useIntegration();
+  const aiLabelDefault = useAdditionalSetting(AI_LABEL_SETTING_TITLE);
   // the thumbnail is set from the media settings now, older posts may still
   // carry one here, and it wins over the media thumbnail
   const thumbnail = useWatch({ control, name: 'thumbnail' });
@@ -99,7 +104,22 @@ const YoutubeSettings: FC = () => {
           value: 'no',
         })}
       >
-        {madeForKids.map((t) => (
+        {yesNo.map((t) => (
+          <option key={t.value} value={t.value}>
+            {t.label}
+          </option>
+        ))}
+      </Select>
+      <Select
+        label={t(
+          'youtube_altered_synthetic_content',
+          'Altered or synthetic content'
+        )}
+        {...register('containsSyntheticMedia', {
+          value: aiLabelDefault ? 'yes' : 'no',
+        })}
+      >
+        {yesNo.map((t) => (
           <option key={t.value} value={t.value}>
             {t.label}
           </option>

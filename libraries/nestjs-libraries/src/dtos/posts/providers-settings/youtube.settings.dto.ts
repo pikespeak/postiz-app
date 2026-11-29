@@ -80,6 +80,12 @@ export class YoutubeSettingsDto {
   @IsOptional()
   selfDeclaredMadeForKids: 'no' | 'yes';
 
+  // status.containsSyntheticMedia (altered or synthetic content). Optional:
+  // without it the channel's AI-label default is used.
+  @IsIn(['yes', 'no'])
+  @IsOptional()
+  containsSyntheticMedia?: 'no' | 'yes';
+
   @IsOptional()
   @ValidateNested()
   @Type(() => MediaDto)

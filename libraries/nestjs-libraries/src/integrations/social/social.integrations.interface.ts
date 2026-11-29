@@ -80,6 +80,18 @@ export type GenerateAuthUrlResponse = {
   state: string;
 };
 
+// Title of the channel setting that turns the platform's AI label on by default
+// (stored in Integration.additionalSettings, matched by title like "Verified").
+export const AI_LABEL_SETTING_TITLE = 'AI-generated content';
+
+export type AdditionalSetting = {
+  title: string;
+  description: string;
+  type: 'checkbox' | 'text' | 'textarea';
+  value: any;
+  regex?: string;
+};
+
 export type AuthTokenDetails = {
   id: string;
   name: string;
@@ -89,13 +101,7 @@ export type AuthTokenDetails = {
   expiresIn?: number; // The duration in seconds for which the access token is valid
   picture?: string;
   username: string;
-  additionalSettings?: {
-    title: string;
-    description: string;
-    type: 'checkbox' | 'text' | 'textarea';
-    value: any;
-    regex?: string;
-  }[];
+  additionalSettings?: AdditionalSetting[];
 };
 
 export interface ISocialMediaIntegration {
@@ -180,6 +186,10 @@ export interface SocialProvider
   extends IAuthenticator,
     ISocialMediaIntegration {
   identifier: string;
+  // Channel settings offered to every channel of the provider, also to the
+  // ones connected before the setting existed.
+  defaultAdditionalSettings?: AdditionalSetting[];
+  withDefaultAdditionalSettings(stored?: string | null): string;
   refreshWait?: boolean;
   // A token rejected by finalizePost means its mutation did not run (it makes
   // one mutating call): the post activity then refreshes the token and repeats

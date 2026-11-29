@@ -1,4 +1,6 @@
 import {
+  AdditionalSetting,
+  AI_LABEL_SETTING_TITLE,
   AnalyticsData,
   AuthTokenDetails,
   PendingCheckResponse,
@@ -49,6 +51,15 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 10000;
   dto = TikTokDto;
   editor = 'normal' as const;
+  defaultAdditionalSettings: AdditionalSetting[] = [
+    {
+      title: AI_LABEL_SETTING_TITLE,
+      description:
+        'Mark new videos as AI-generated (TikTok AI-generated content label). You can still change this setting for each post. This setting applies only to videos published directly to TikTok.',
+      type: 'checkbox',
+      value: false,
+    },
+  ];
   maxLength() {
     return 2000;
   }
@@ -561,7 +572,10 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     }
   }
 
-  private buildTikokPostInfoBody(firstPost: PostDetails<TikTokDto>) {
+  private buildTikokPostInfoBody(
+    firstPost: PostDetails<TikTokDto>,
+    integration: Integration
+  ) {
     const isPhoto = !hasExtension(firstPost?.media?.[0]?.path, 'mp4');
     const method = this.contentPostingMethod(firstPost);
 
@@ -589,8 +603,14 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
           ...(isPhoto
             ? {}
             : {
+                // posts without their own choice (public API, agent)
+                // follow the channel's AI-label default
                 is_aigc: this.assetBoolean(
-                  firstPost.settings.video_made_with_ai
+                  firstPost.settings.video_made_with_ai ??
+                    this.additionalSettingValue(
+                      integration,
+                      AI_LABEL_SETTING_TITLE
+                    )
                 ),
               }),
           brand_content_toggle: this.assetBoolean(
@@ -935,7 +955,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
             Authorization: `Bearer ${accessToken}`,
           },
           body: JSON.stringify({
-            ...this.buildTikokPostInfoBody(firstPost),
+            ...this.buildTikokPostInfoBody(firstPost, integration),
             ...this.buildTikokSourceInfoBody(firstPost, videoSize),
           }),
         }

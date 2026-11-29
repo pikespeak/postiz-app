@@ -1,4 +1,6 @@
 import {
+  AdditionalSetting,
+  AI_LABEL_SETTING_TITLE,
   AnalyticsData,
   AuthTokenDetails,
   PendingCheckResponse,
@@ -75,6 +77,15 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
   ];
 
   editor = 'normal' as const;
+  defaultAdditionalSettings: AdditionalSetting[] = [
+    {
+      title: AI_LABEL_SETTING_TITLE,
+      description:
+        'Mark new videos as altered or synthetic content (YouTube AI label). You can still change this setting for each post.',
+      type: 'checkbox',
+      value: false,
+    },
+  ];
   maxLength() {
     return 5000;
   }
@@ -622,6 +633,14 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
           status: {
             privacyStatus: settings.type,
             selfDeclaredMadeForKids: settings.selfDeclaredMadeForKids === 'yes',
+            // the post's own choice wins, posts without one (public API,
+            // agent) follow the channel's AI-label default
+            containsSyntheticMedia: settings.containsSyntheticMedia
+              ? settings.containsSyntheticMedia === 'yes'
+              : !!this.additionalSettingValue(
+                  integration,
+                  AI_LABEL_SETTING_TITLE
+                ),
           },
         }),
       }

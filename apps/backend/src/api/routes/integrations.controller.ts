@@ -141,7 +141,9 @@ export class IntegrationsController {
             changeProfilePicture: !!findIntegration?.changeProfilePicture,
             changeNickName: !!findIntegration?.changeNickname,
             customer: p.customer,
-            additionalSettings: p.additionalSettings || '[]',
+            additionalSettings: findIntegration.withDefaultAdditionalSettings(
+              p.additionalSettings
+            ),
           };
         })
       ),

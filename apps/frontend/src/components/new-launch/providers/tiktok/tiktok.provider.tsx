@@ -14,7 +14,11 @@ import { Select } from '@gitroom/react/form/select';
 import { Checkbox } from '@gitroom/react/form/checkbox';
 import clsx from 'clsx';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
+import {
+  useAdditionalSetting,
+  useIntegration,
+} from '@gitroom/frontend/components/launches/helpers/use.integration';
+import { AI_LABEL_SETTING_TITLE } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import { Input } from '@gitroom/react/form/input';
 import { TiktokPreview } from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.preview';
 import { TikTokMusicSelector } from '@gitroom/frontend/components/new-launch/providers/tiktok/tiktok.music';
@@ -25,6 +29,7 @@ const TikTokSettings: FC<{
 }> = (props) => {
   const { watch, register } = useSettings();
   const { value, integration } = useIntegration();
+  const aiLabelDefault = useAdditionalSetting(AI_LABEL_SETTING_TITLE);
   const t = useT();
 
   // Music and location come from the Business API (v1.3) - the legacy Content
@@ -249,7 +254,7 @@ const TikTokSettings: FC<{
             variant="hollow"
             disabled={isUploadMode}
             {...register('video_made_with_ai', {
-              value: false,
+              value: !!aiLabelDefault,
             })}
           />
         </div>

@@ -1,4 +1,6 @@
 import {
+  AdditionalSetting,
+  AI_LABEL_SETTING_TITLE,
   AnalyticsData,
   AuthTokenDetails,
   PendingCheckResponse,
@@ -51,6 +53,15 @@ export class TiktokBusinessProvider
   override maxConcurrentJob = 10000;
   dto = TikTokDto;
   editor = 'normal' as const;
+  defaultAdditionalSettings: AdditionalSetting[] = [
+    {
+      title: AI_LABEL_SETTING_TITLE,
+      description:
+        'Mark new videos as AI-generated (TikTok AI-generated content label). You can still change this setting for each post. This setting applies only to videos published directly to TikTok.',
+      type: 'checkbox',
+      value: false,
+    },
+  ];
   maxLength() {
     // Business API caption limit for videos (photos allow 4,000)
     return 2200;
@@ -557,7 +568,11 @@ export class TiktokBusinessProvider
 
   // The Business API is PULL_FROM_URL only: TikTok downloads the media from its
   // URL, there is no FILE_UPLOAD / chunked upload variant of these endpoints.
-  private buildVideoBody(businessId: string, firstPost: PostDetails<TikTokDto>) {
+  private buildVideoBody(
+    businessId: string,
+    firstPost: PostDetails<TikTokDto>,
+    integration: Integration
+  ) {
     const isDraft = this.contentPostingMethod(firstPost) === 'UPLOAD';
 
     return {
@@ -584,8 +599,14 @@ export class TiktokBusinessProvider
               disable_comment: !this.assetBoolean(firstPost.settings.comment),
               disable_duet: !this.assetBoolean(firstPost.settings.duet),
               disable_stitch: !this.assetBoolean(firstPost.settings.stitch),
+              // posts without their own choice (public API, agent)
+              // follow the channel's AI-label default
               is_ai_generated: this.assetBoolean(
-                firstPost.settings.video_made_with_ai
+                firstPost.settings.video_made_with_ai ??
+                  this.additionalSettingValue(
+                    integration,
+                    AI_LABEL_SETTING_TITLE
+                  )
               ),
               ...(firstPost.settings.location?.id
                 ? {
@@ -705,7 +726,7 @@ export class TiktokBusinessProvider
 
     const body = isPhoto
       ? await this.buildPhotoBody(id, firstPost, accessToken)
-      : this.buildVideoBody(id, firstPost);
+      : this.buildVideoBody(id, firstPost, integration);
 
     const publish = await (
       await this.fetch(

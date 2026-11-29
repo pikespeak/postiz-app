@@ -1,4 +1,6 @@
 import {
+  AdditionalSetting,
+  AI_LABEL_SETTING_TITLE,
   AnalyticsData,
   AuthTokenDetails,
   PendingCheckResponse,
@@ -34,6 +36,15 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
   refreshCron = true;
 
   editor = 'normal' as const;
+  defaultAdditionalSettings: AdditionalSetting[] = [
+    {
+      title: AI_LABEL_SETTING_TITLE,
+      description:
+        'Mark new posts with the Threads AI info label. You can still change this setting for each post.',
+      type: 'checkbox',
+      value: false,
+    },
+  ];
   maxLength() {
     return 500;
   }
@@ -262,7 +273,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     media: { path: string },
     message: string,
     isCarouselItem = false,
-    replyToId?: string
+    replyToId?: string,
+    isMadeWithAi = false
   ): Promise<string> {
     const mediaType = hasExtension(media.path, 'mp4')
       ? 'video_url'
@@ -272,6 +284,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       ...(mediaType === 'image_url' ? { image_url: media.path } : {}),
       ...(isCarouselItem ? { is_carousel_item: 'true' } : {}),
       ...(replyToId ? { reply_to_id: replyToId } : {}),
+      ...(isMadeWithAi ? { is_made_with_ai: 'true' } : {}),
       media_type: mediaType === 'video_url' ? 'VIDEO' : 'IMAGE',
       text: message,
       access_token: accessToken,
@@ -340,12 +353,17 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     accessToken: string,
     message: string,
     replyToId?: string,
-    quoteId?: string
+    quoteId?: string,
+    isMadeWithAi = false
   ): Promise<string> {
     const form = new FormData();
     form.append('media_type', 'TEXT');
     form.append('text', message);
     form.append('access_token', accessToken);
+
+    if (isMadeWithAi) {
+      form.append('is_made_with_ai', 'true');
+    }
 
     if (replyToId) {
       form.append('reply_to_id', replyToId);
@@ -454,6 +472,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     postDetails: PostDetails<{
       active_thread_finisher: boolean;
       thread_finisher: string;
+      is_made_with_ai?: boolean;
     }>[],
     integration: Integration
   ): Promise<PostResponse[]> {
@@ -462,6 +481,12 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     }
 
     const [firstPost] = postDetails;
+    // posts without their own choice (public API, agent) follow the
+    // channel's AI-label default
+    const isMadeWithAi = this.assetBoolean(
+      firstPost.settings?.is_made_with_ai ??
+        this.additionalSettingValue(integration, AI_LABEL_SETTING_TITLE)
+    );
 
     // Carousels: only create the child containers here, the carousel container
     // itself is created by finalizePost once the children are processed.
@@ -489,6 +514,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
             step: 'children',
             childIds,
             message: firstPost.message,
+            // the AI info label goes on the carousel container only
+            ...(isMadeWithAi ? { isMadeWithAi: true } : {}),
           },
         },
       ];
@@ -498,13 +525,22 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     // threads_publish runs in finalizePost.
     const containerId =
       !firstPost.media || firstPost.media.length === 0
-        ? await this.createTextContent(userId, accessToken, firstPost.message)
+        ? await this.createTextContent(
+            userId,
+            accessToken,
+            firstPost.message,
+            undefined,
+            undefined,
+            isMadeWithAi
+          )
         : await this.createSingleMediaContent(
             userId,
             accessToken,
             firstPost.media[0],
             firstPost.message,
-            false
+            false,
+            undefined,
+            isMadeWithAi
           );
 
     return [
@@ -525,6 +561,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       childIds?: string[];
       containerId?: string;
       message?: string;
+      isMadeWithAi?: boolean;
     },
     integration: Integration
   ): Promise<PendingCheckResponse> {
@@ -570,6 +607,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       childIds?: string[];
       containerId?: string;
       message?: string;
+      isMadeWithAi?: boolean;
     },
     integration: Integration
   ): Promise<PendingCheckResponse> {
@@ -581,6 +619,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
         text: pendingData.message || '',
         media_type: 'CAROUSEL',
         children: (pendingData.childIds || []).join(','),
+        ...(pendingData.isMadeWithAi ? { is_made_with_ai: 'true' } : {}),
         access_token: accessToken,
       });
 
@@ -623,6 +662,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     postDetails: PostDetails<{
       active_thread_finisher: boolean;
       thread_finisher: string;
+      is_made_with_ai?: boolean;
     }>[],
     integration: Integration
   ): Promise<PostResponse[]> {
@@ -696,6 +736,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     postDetails: PostDetails<{
       active_thread_finisher: boolean;
       thread_finisher: string;
+      is_made_with_ai?: boolean;
     }>[],
     integration: Integration
   ): Promise<PostResponse[]> {

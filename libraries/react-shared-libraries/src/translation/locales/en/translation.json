@@ -918,6 +918,8 @@
   "label_description": "Description",
   "youtube_description_is_post_text": "Your post text is the video description. Edit it in the editor.",
   "youtube_altered_synthetic_content": "Altered or synthetic content",
+  "ai_generated_content": "AI-generated content",
+  "ai_generated_video_post": "AI-generated content (only for video posts)",
   "refund_charges_failed": "Could not refund the selected charges",
   "disputed": "Disputed",
   "charge_disputed_no_refund": "This charge was disputed and thus cannot be refunded",

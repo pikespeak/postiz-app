@@ -1,4 +1,6 @@
 import {
+  AdditionalSetting,
+  AI_LABEL_SETTING_TITLE,
   AnalyticsData,
   AuthTokenDetails,
   PendingCheckResponse,
@@ -46,6 +48,15 @@ export class InstagramProvider
   override maxConcurrentJob = 400;
   editor = 'normal' as const;
   dto = InstagramDto;
+  defaultAdditionalSettings: AdditionalSetting[] = [
+    {
+      title: AI_LABEL_SETTING_TITLE,
+      description:
+        "Mark new posts with Instagram's AI info label. You can still change this setting for each post.",
+      type: 'checkbox',
+      value: false,
+    },
+  ];
   maxLength() {
     return 2200;
   }
@@ -785,6 +796,12 @@ export class InstagramProvider
           )}`
         : ``;
     const isTrialReel = this.assetBoolean(firstPost.settings.is_trial_reel);
+    // posts without their own choice (public API, agent) follow the
+    // channel's AI-label default
+    const isAiGenerated = this.assetBoolean(
+      firstPost.settings.is_ai_generated ??
+        this.additionalSettingValue(integration, AI_LABEL_SETTING_TITLE)
+    );
     const medias = await Promise.all(
       firstPost?.media?.map(async (m) => {
         const caption =
@@ -831,6 +848,11 @@ export class InstagramProvider
             )}`
           : ``;
 
+        // the AI info label is not allowed on carousel child items, it goes
+        // on the carousel container instead
+        const aiGenerated =
+          isAiGenerated && !isCarousel ? `&is_ai_generated=true` : ``;
+
         // collaborators are not allowed on carousel child items,
         // they go on the carousel container instead
         const itemCollaborators =
@@ -861,7 +883,7 @@ export class InstagramProvider
 
         const { id: photoId } = await (
           await this.fetch(
-            `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${isCarousel}${itemCollaborators}${trialParams}${audioConfiguration}&access_token=${accessToken}${caption}`,
+            `https://${type}/${META_GRAPH_API_VERSION}/${id}/media?${mediaType}${altText}${isCarousel}${itemCollaborators}${trialParams}${audioConfiguration}${aiGenerated}&access_token=${accessToken}${caption}`,
             {
               method: 'POST',
             }
@@ -891,6 +913,7 @@ export class InstagramProvider
               : 'carousel',
           containers: medias,
           message: firstPost?.message || '',
+          ...(isAiGenerated ? { isAiGenerated: true } : {}),
           ...(collaborators
             ? {
                 collaborators: firstPost.settings.collaborators!.map((p) =>
@@ -912,6 +935,7 @@ export class InstagramProvider
       message?: string;
       carouselId?: string;
       collaborators?: string[];
+      isAiGenerated?: boolean;
     },
     integration: Integration
   ): Promise<PendingCheckResponse> {
@@ -979,6 +1003,7 @@ export class InstagramProvider
       message?: string;
       carouselId?: string;
       collaborators?: string[];
+      isAiGenerated?: boolean;
     },
     integration: Integration
   ): Promise<PendingCheckResponse> {
@@ -1041,6 +1066,8 @@ export class InstagramProvider
                   JSON.stringify(pendingData.collaborators)
                 )}`
               : ``
+          }${
+            pendingData.isAiGenerated ? `&is_ai_generated=true` : ``
           }&access_token=${accessToken}`,
           {
             method: 'POST',

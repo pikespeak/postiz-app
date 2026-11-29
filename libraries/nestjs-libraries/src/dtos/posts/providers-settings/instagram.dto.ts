@@ -9,7 +9,9 @@ import {
   Min,
   ValidateNested,
   IsOptional,
+  IsBoolean,
 } from 'class-validator';
+import { JSONSchema } from 'class-validator-jsonschema';
 
 export class Collaborators {
   @IsDefined()
@@ -55,6 +57,14 @@ export class InstagramDto {
 
   @IsOptional()
   is_trial_reel?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @JSONSchema({
+    description:
+      "Adds Instagram's AI info label (is_ai_generated). Without it the channel's AI-label default is used",
+  })
+  is_ai_generated?: boolean;
 
   @IsIn(['MANUAL', 'SS_PERFORMANCE'])
   @IsOptional()

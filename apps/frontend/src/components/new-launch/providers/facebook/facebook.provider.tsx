@@ -12,7 +12,12 @@ import { getPresetBackground } from '@gitroom/frontend/components/new-launch/pro
 import { Input } from '@gitroom/react/form/input';
 import { Select } from '@gitroom/react/form/select';
 import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.values';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
+import {
+  useAdditionalSetting,
+  useIntegration,
+} from '@gitroom/frontend/components/launches/helpers/use.integration';
+import { AI_LABEL_SETTING_TITLE } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
+import { Checkbox } from '@gitroom/react/form/checkbox';
 import { FacebookPreview } from '@gitroom/frontend/components/new-launch/providers/facebook/facebook.preview';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useEffect } from 'react';
@@ -32,6 +37,7 @@ export const FacebookSettings = () => {
   const t = useT();
   const { register, watch, setValue } = useSettings();
   const { value } = useIntegration();
+  const aiLabelDefault = useAdditionalSetting(AI_LABEL_SETTING_TITLE);
   const postCurrentType = watch('post_type');
   const preset = watch('text_format_preset_id');
 
@@ -78,6 +84,17 @@ export const FacebookSettings = () => {
             label={'Video Title (only for video Post)'}
             {...register('title')}
           />
+          <div className="mb-[18px]">
+            <Checkbox
+              {...register('is_ai_generated', {
+                value: !!aiLabelDefault,
+              })}
+              label={t(
+                'ai_generated_video_post',
+                'AI-generated content (only for video posts)'
+              )}
+            />
+          </div>
         </>
       )}
 

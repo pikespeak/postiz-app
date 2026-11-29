@@ -11,7 +11,11 @@ import { useSettings } from '@gitroom/frontend/components/launches/helpers/use.v
 import { InstagramDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/instagram.dto';
 import { InstagramCollaboratorsTags } from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.tags';
 import { InstagramAudioSelector } from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.audio';
-import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
+import {
+  useAdditionalSetting,
+  useIntegration,
+} from '@gitroom/frontend/components/launches/helpers/use.integration';
+import { AI_LABEL_SETTING_TITLE } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { InstagramPreview } from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.preview';
 const postType = [
@@ -41,6 +45,7 @@ const InstagramCollaborators: FC<{
   const t = useT();
   const { watch, register, formState, control } = useSettings();
   const { integration } = useIntegration();
+  const aiLabelDefault = useAdditionalSetting(AI_LABEL_SETTING_TITLE);
   const postCurrentType = watch('post_type');
   const isTrialReel = watch('is_trial_reel');
   // The Audio API is only available with Facebook Login, not Instagram Login
@@ -60,6 +65,15 @@ const InstagramCollaborators: FC<{
           </option>
         ))}
       </Select>
+
+      <div className="mb-[18px]">
+        <Checkbox
+          {...register('is_ai_generated', {
+            value: !!aiLabelDefault,
+          })}
+          label={t('ai_generated_content', 'AI-generated content')}
+        />
+      </div>
 
       {postCurrentType !== 'story' && (
         <InstagramCollaboratorsTags

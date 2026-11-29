@@ -1,4 +1,6 @@
 import {
+  AdditionalSetting,
+  AI_LABEL_SETTING_TITLE,
   AnalyticsData,
   AuthTokenDetails,
   PendingCheckResponse,
@@ -47,6 +49,15 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
     return 63206;
   }
   dto = FacebookDto;
+  defaultAdditionalSettings: AdditionalSetting[] = [
+    {
+      title: AI_LABEL_SETTING_TITLE,
+      description:
+        "Mark new videos with Facebook's AI info label. You can still change this setting for each post. Photos and text posts can't be labeled this way.",
+      type: 'checkbox',
+      value: false,
+    },
+  ];
 
   override async checkValidity(
     [firstPost]: Array<ValidityMedia[]>,
@@ -639,7 +650,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       ];
     }
 
-    return this.postNonStory(id, accessToken, postDetails);
+    return this.postNonStory(id, accessToken, postDetails, integration);
   }
 
   override async checkPostStatus(
@@ -827,13 +838,20 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
   private async postNonStory(
     id: string,
     accessToken: string,
-    postDetails: PostDetails<FacebookDto>[]
+    postDetails: PostDetails<FacebookDto>[],
+    integration: Integration
   ): Promise<PostResponse[]> {
     const [firstPost] = postDetails;
 
     let finalId = '';
     let finalUrl = '';
     if (hasExtension(firstPost?.media?.[0]?.path, 'mp4')) {
+      // posts without their own choice (public API, agent) follow the
+      // channel's AI-label default
+      const isAiGenerated = this.assetBoolean(
+        firstPost?.settings?.is_ai_generated ??
+          this.additionalSettingValue(integration, AI_LABEL_SETTING_TITLE)
+      );
       const {
         id: videoId,
         permalink_url,
@@ -852,6 +870,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
               ...(firstPost?.settings?.title
                 ? { title: firstPost.settings.title }
                 : {}),
+              ...(isAiGenerated ? { is_ai_generated: true } : {}),
               published: true,
             }),
           },

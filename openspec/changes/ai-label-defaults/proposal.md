@@ -10,7 +10,8 @@ Every post of the self-hosted Verse Afterglow channels must carry the platform's
 - YouTube and TikTok (both the TikTok and the TikTok Business provider) channels offer a channel setting "AI-generated content" in the channel's "Additional Settings", also for channels connected before this change.
 - The post editor pre-fills the AI-label field of a YouTube or TikTok post from that channel setting; the user can still change it per post.
 - A post that does not carry the AI-label field (for example one created through the public API or by the AI agent without it) is published with the channel setting.
-- Facebook, Instagram and Threads stay unchanged: the Meta Graph API has no AI-label flag.
+- Instagram (`is_ai_generated` on the media container, carousel container only), Facebook Page videos (`is_ai_generated`) and Threads (`is_made_with_ai` on the creation container, carousel container only) get the same channel default and per-post field. Meta added these self-disclosure flags to its APIs (Instagram changelog 2026-06-22).
+- Facebook photo and text posts stay unlabeled: Meta documents the flag for video only.
 
 ## Capabilities
 
@@ -24,7 +25,7 @@ None.
 
 ## Impact
 
-- Backend libraries: `social.abstract.ts` (generic channel-setting defaults), `youtube.provider.ts`, `tiktok.provider.ts`, `tiktok.business.provider.ts`, `youtube.settings.dto.ts`.
+- Backend libraries: `social.abstract.ts` (generic channel-setting defaults), `youtube.provider.ts`, `tiktok.provider.ts`, `tiktok.business.provider.ts`, `instagram.provider.ts`, `instagram.standalone.provider.ts`, `facebook.provider.ts`, `threads.provider.ts`, `youtube.settings.dto.ts`, `instagram.dto.ts`, `facebook.dto.ts`.
 - Backend API: `GET /integrations/list` returns the provider's default channel settings merged with the stored ones (stored values win). No database migration; the `additionalSettings` column keeps its format.
-- Frontend: YouTube and TikTok settings components, English and German translation keys.
+- Frontend: YouTube, TikTok, Instagram, Facebook and Threads settings components, English and German translation keys.
 - No workflow or activity signature changes: the provider already receives the full channel row when it publishes.

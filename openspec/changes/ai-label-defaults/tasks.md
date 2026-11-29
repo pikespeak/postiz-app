@@ -16,11 +16,18 @@
 - [ ] 3.2 Pre-fill "Video made with AI" from the channel default; verify in the editor
 - [x] 3.3 Add the new translation keys (en, de), run the Codex language review on the new strings and fix every finding
 
-## 4. Integration checks
+## 4. Meta platforms
 
-- [ ] 4.1 Run lint from the root, the Jest suite and the backend and frontend builds; all green
-- [x] 4.2 Run a pattern-review agent comparing the new code with the existing system and resolve its findings
-- [x] 4.3 Deploy to the self-hosted instance and verify the channel menu offers "Additional Settings" for YouTube and TikTok (the owner sets the defaults by hand)
+- [x] 4.1 Instagram (both providers), Facebook and Threads: channel default, per-post field, publish-time flag on the right container; verify with unit specs (post value wins, fallback, carousel container only)
+- [x] 4.2 Editor checkboxes for Instagram, Facebook (video posts) and Threads, pre-filled from the channel default; translations en/de
+- [x] 4.3 Codex language review of the new strings; fix every finding
+- [ ] 4.4 Deploy and verify the channel menus and editor fields; confirm on the first real Facebook video that the label appears
+
+## 5. Integration checks
+
+- [ ] 5.1 Run lint from the root, the Jest suite and the backend and frontend builds; all green
+- [x] 5.2 Run a pattern-review agent comparing the new code with the existing system and resolve its findings
+- [x] 5.3 Deploy to the self-hosted instance and verify the channel menu offers "Additional Settings" for YouTube and TikTok (the owner sets the defaults by hand)
 
 ## Workflow follow-up
 

@@ -37,6 +37,7 @@ export class InstagramStandaloneProvider
   ];
     override maxConcurrentJob = 200; // Instagram standalone has stricter limits
   dto = InstagramDto;
+  defaultAdditionalSettings = instagramProvider.defaultAdditionalSettings;
 
   editor = 'normal' as const;
   maxLength() {

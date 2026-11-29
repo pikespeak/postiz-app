@@ -38,6 +38,7 @@ import { UploadDto } from '@gitroom/nestjs-libraries/dtos/media/upload.dto';
 import { GetMediaDto } from '@gitroom/nestjs-libraries/dtos/media/get.media.dto';
 import { ClippingDto } from '@gitroom/nestjs-libraries/dtos/clipping/clipping.dto';
 import { ConnectLinkDto } from '@gitroom/nestjs-libraries/dtos/integrations/connect.link.dto';
+import { UpdateIntegrationSettingsDto } from '@gitroom/nestjs-libraries/dtos/integrations/integration.settings.dto';
 import { ClippingService } from '@gitroom/nestjs-libraries/database/prisma/clipping/clipping.service';
 import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
 import { GetNotificationsDto } from '@gitroom/nestjs-libraries/dtos/notifications/get.notifications.dto';
@@ -340,6 +341,29 @@ export class PublicIntegrationsController {
             }
           : undefined,
       }));
+  }
+
+  @Get('/integrations/:id/settings')
+  async getIntegrationSettings(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string
+  ) {
+    Sentry.metrics.count('public_api-request', 1);
+    return this._integrationService.getProviderSettings(org.id, id);
+  }
+
+  @Put('/integrations/:id/settings')
+  async updateIntegrationSettings(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string,
+    @Body() body: UpdateIntegrationSettingsDto
+  ) {
+    Sentry.metrics.count('public_api-request', 1);
+    return this._integrationService.updateProviderSettingValues(
+      org.id,
+      id,
+      body.settings
+    );
   }
 
   @Get('/social/:integration')

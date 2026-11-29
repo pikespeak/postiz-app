@@ -109,6 +109,20 @@ export class IntegrationRepository {
     return findIt.length > 0;
   }
 
+  getProviderSettings(org: string, id: string) {
+    return this._integration.model.integration.findFirst({
+      select: {
+        providerIdentifier: true,
+        additionalSettings: true,
+      },
+      where: {
+        id,
+        organizationId: org,
+        deletedAt: null,
+      },
+    });
+  }
+
   updateProviderSettings(org: string, id: string, settings: string) {
     return this._integration.model.integration.update({
       select: {

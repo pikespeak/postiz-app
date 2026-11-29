@@ -8,6 +8,7 @@ import {
 import { IntegrationRepository } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.repository';
 import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integration.manager';
 import {
+  AdditionalSetting,
   AnalyticsData,
   SocialProvider,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
@@ -80,6 +81,73 @@ export class IntegrationService {
     times: IntegrationTimeDto
   ) {
     return this._integrationRepository.setTimes(orgId, integrationId, times);
+  }
+
+  // A channel's settings (additionalSettings) with the provider's defaults
+  // merged in, the same list the channel menu shows
+  async getProviderSettings(
+    org: string,
+    id: string
+  ): Promise<AdditionalSetting[]> {
+    const integration = await this._integrationRepository.getProviderSettings(
+      org,
+      id
+    );
+    if (!integration) {
+      throw new HttpException('Integration not found', HttpStatus.NOT_FOUND);
+    }
+
+    const provider = this._integrationManager.getSocialIntegration(
+      integration.providerIdentifier
+    );
+    try {
+      const settings = JSON.parse(
+        provider.withDefaultAdditionalSettings(integration.additionalSettings)
+      );
+      return Array.isArray(settings) ? settings : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  // Changes the value of existing settings only: titles, descriptions and
+  // types stay as the provider defines them
+  async updateProviderSettingValues(
+    org: string,
+    id: string,
+    values: { title: string; value: boolean | string }[]
+  ): Promise<AdditionalSetting[]> {
+    const settings = await this.getProviderSettings(org, id);
+    for (const { title, value } of values) {
+      const setting = settings.find((p) => p?.title === title);
+      if (!setting) {
+        throw new HttpException(
+          `Unknown setting "${title}"`,
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      const valid =
+        setting.type === 'checkbox'
+          ? typeof value === 'boolean'
+          : typeof value === 'string' &&
+            (!setting.regex || new RegExp(setting.regex).test(value));
+      if (!valid) {
+        throw new HttpException(
+          `Invalid value for "${title}"`,
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      setting.value = value;
+    }
+
+    await this._integrationRepository.updateProviderSettings(
+      org,
+      id,
+      JSON.stringify(settings)
+    );
+    return settings;
   }
 
   updateProviderSettings(org: string, id: string, additionalSettings: string) {

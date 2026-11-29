@@ -21,11 +21,11 @@
 - [x] 4.1 Instagram (both providers), Facebook and Threads: channel default, per-post field, publish-time flag on the right container; verify with unit specs (post value wins, fallback, carousel container only)
 - [x] 4.2 Editor checkboxes for Instagram, Facebook (video posts) and Threads, pre-filled from the channel default; translations en/de
 - [x] 4.3 Codex language review of the new strings; fix every finding
-- [ ] 4.4 Deploy and verify the channel menus (done: Instagram, Facebook, Threads show the setting); confirm on the first real Instagram, Facebook and Threads post that the label appears
+- [x] 4.4 Deploy and verify the channel menus; confirmed by the owner on the first real posts (Fast Car, 2026-11-29 19:00 UTC on YouTube, Instagram, Facebook, Threads) that the labels display correctly
 
 ## 5. Integration checks
 
-- [ ] 5.1 Run lint from the root, the Jest suite and the backend and frontend builds; all green
+- [x] 5.1 Run the Jest suite (93 passed), backend and orchestrator builds and the frontend type check; all green. Root lint could not run: the ESLint config crashes with "Converting circular structure to JSON" on untouched files too (pre-existing, not caused by this change)
 - [x] 5.2 Run a pattern-review agent comparing the new code with the existing system and resolve its findings
 - [x] 5.3 Deploy to the self-hosted instance and verify the channel menu offers "Additional Settings" for YouTube and TikTok (the owner sets the defaults by hand)
 

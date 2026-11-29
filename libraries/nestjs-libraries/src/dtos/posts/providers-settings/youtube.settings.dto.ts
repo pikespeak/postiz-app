@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { MediaDto } from '@gitroom/nestjs-libraries/dtos/media/media.dto';
 import { Type } from 'class-transformer';
+import { JSONSchema } from 'class-validator-jsonschema';
 
 // YouTube caps the combined length of all tags at 500 characters.
 // Tags containing whitespace are wrapped in quotes by YouTube, which adds
@@ -80,10 +81,12 @@ export class YoutubeSettingsDto {
   @IsOptional()
   selfDeclaredMadeForKids: 'no' | 'yes';
 
-  // status.containsSyntheticMedia (altered or synthetic content). Optional:
-  // without it the channel's AI-label default is used.
   @IsIn(['yes', 'no'])
   @IsOptional()
+  @JSONSchema({
+    description:
+      "YouTube's altered or synthetic content label (status.containsSyntheticMedia). Without it the channel's AI-label default is used",
+  })
   containsSyntheticMedia?: 'no' | 'yes';
 
   @IsOptional()

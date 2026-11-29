@@ -10,6 +10,7 @@ import { useAdditionalSetting } from '@gitroom/frontend/components/launches/help
 import { AI_LABEL_SETTING_TITLE } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import { Checkbox } from '@gitroom/react/form/checkbox';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { ThreadsDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/threads.dto';
 const SettingsComponent = () => {
   const t = useT();
   const { register } = useSettings();
@@ -34,6 +35,6 @@ export default withProvider({
   minimumCharacters: [],
   SettingsComponent: SettingsComponent,
   CustomPreviewComponent: undefined,
-  dto: undefined,
+  dto: ThreadsDto,
   maximumCharacters: 500,
 });
